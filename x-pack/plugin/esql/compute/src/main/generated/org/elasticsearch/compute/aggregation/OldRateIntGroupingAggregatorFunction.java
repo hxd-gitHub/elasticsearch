@@ -23,32 +23,32 @@ import org.elasticsearch.compute.data.Page;
 import org.elasticsearch.compute.operator.DriverContext;
 
 /**
- * {@link GroupingAggregatorFunction} implementation for {@link RateDoubleAggregator}.
+ * {@link GroupingAggregatorFunction} implementation for {@link OldRateIntAggregator}.
  * This class is generated. Edit {@code GroupingAggregatorImplementer} instead.
  */
-public final class RateDoubleGroupingAggregatorFunction implements GroupingAggregatorFunction {
+public final class OldRateIntGroupingAggregatorFunction implements GroupingAggregatorFunction {
   private static final List<IntermediateStateDesc> INTERMEDIATE_STATE_DESC = List.of(
       new IntermediateStateDesc("timestamps", ElementType.LONG),
-      new IntermediateStateDesc("values", ElementType.DOUBLE),
+      new IntermediateStateDesc("values", ElementType.INT),
       new IntermediateStateDesc("sampleCounts", ElementType.INT),
       new IntermediateStateDesc("resets", ElementType.DOUBLE)  );
 
-  private final RateDoubleAggregator.DoubleRateGroupingState state;
+  private final OldRateIntAggregator.IntRateGroupingState state;
 
   private final List<Integer> channels;
 
   private final DriverContext driverContext;
 
-  public RateDoubleGroupingAggregatorFunction(List<Integer> channels,
-      RateDoubleAggregator.DoubleRateGroupingState state, DriverContext driverContext) {
+  public OldRateIntGroupingAggregatorFunction(List<Integer> channels,
+      OldRateIntAggregator.IntRateGroupingState state, DriverContext driverContext) {
     this.channels = channels;
     this.state = state;
     this.driverContext = driverContext;
   }
 
-  public static RateDoubleGroupingAggregatorFunction create(List<Integer> channels,
+  public static OldRateIntGroupingAggregatorFunction create(List<Integer> channels,
       DriverContext driverContext) {
-    return new RateDoubleGroupingAggregatorFunction(channels, RateDoubleAggregator.initGrouping(driverContext), driverContext);
+    return new OldRateIntGroupingAggregatorFunction(channels, OldRateIntAggregator.initGrouping(driverContext), driverContext);
   }
 
   public static List<IntermediateStateDesc> intermediateStateDesc() {
@@ -63,9 +63,9 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
   @Override
   public GroupingAggregatorFunction.AddInput prepareProcessRawInputPage(SeenGroupIds seenGroupIds,
       Page page) {
-    DoubleBlock valueBlock = page.getBlock(channels.get(0));
+    IntBlock valueBlock = page.getBlock(channels.get(0));
     LongBlock timestampBlock = page.getBlock(channels.get(1));
-    DoubleVector valueVector = valueBlock.asVector();
+    IntVector valueVector = valueBlock.asVector();
     if (valueVector == null) {
       maybeEnableGroupIdTracking(seenGroupIds, valueBlock, timestampBlock);
       return new GroupingAggregatorFunction.AddInput() {
@@ -135,7 +135,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
     };
   }
 
-  private void addRawInput(int positionOffset, IntArrayBlock groups, DoubleBlock valueBlock,
+  private void addRawInput(int positionOffset, IntArrayBlock groups, IntBlock valueBlock,
       LongBlock timestampBlock) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       if (groups.isNull(groupPosition)) {
@@ -155,19 +155,19 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
         int valueStart = valueBlock.getFirstValueIndex(valuesPosition);
         int valueEnd = valueStart + valueBlock.getValueCount(valuesPosition);
         for (int valueOffset = valueStart; valueOffset < valueEnd; valueOffset++) {
-          double valueValue = valueBlock.getDouble(valueOffset);
+          int valueValue = valueBlock.getInt(valueOffset);
           int timestampStart = timestampBlock.getFirstValueIndex(valuesPosition);
           int timestampEnd = timestampStart + timestampBlock.getValueCount(valuesPosition);
           for (int timestampOffset = timestampStart; timestampOffset < timestampEnd; timestampOffset++) {
             long timestampValue = timestampBlock.getLong(timestampOffset);
-            RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+            OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
           }
         }
       }
     }
   }
 
-  private void addRawInput(int positionOffset, IntArrayBlock groups, DoubleVector valueVector,
+  private void addRawInput(int positionOffset, IntArrayBlock groups, IntVector valueVector,
       LongVector timestampVector) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       if (groups.isNull(groupPosition)) {
@@ -178,9 +178,9 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
       int groupEnd = groupStart + groups.getValueCount(groupPosition);
       for (int g = groupStart; g < groupEnd; g++) {
         int groupId = groups.getInt(g);
-        double valueValue = valueVector.getDouble(valuesPosition);
+        int valueValue = valueVector.getInt(valuesPosition);
         long timestampValue = timestampVector.getLong(valuesPosition);
-        RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+        OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
       }
     }
   }
@@ -198,7 +198,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
     if (valuesUncast.areAllValuesNull()) {
       return;
     }
-    DoubleBlock values = (DoubleBlock) valuesUncast;
+    IntBlock values = (IntBlock) valuesUncast;
     Block sampleCountsUncast = page.getBlock(channels.get(2));
     if (sampleCountsUncast.areAllValuesNull()) {
       return;
@@ -219,12 +219,12 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
       for (int g = groupStart; g < groupEnd; g++) {
         int groupId = groups.getInt(g);
         int valuesPosition = groupPosition + positionOffset;
-        RateDoubleAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
+        OldRateIntAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
       }
     }
   }
 
-  private void addRawInput(int positionOffset, IntBigArrayBlock groups, DoubleBlock valueBlock,
+  private void addRawInput(int positionOffset, IntBigArrayBlock groups, IntBlock valueBlock,
       LongBlock timestampBlock) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       if (groups.isNull(groupPosition)) {
@@ -244,19 +244,19 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
         int valueStart = valueBlock.getFirstValueIndex(valuesPosition);
         int valueEnd = valueStart + valueBlock.getValueCount(valuesPosition);
         for (int valueOffset = valueStart; valueOffset < valueEnd; valueOffset++) {
-          double valueValue = valueBlock.getDouble(valueOffset);
+          int valueValue = valueBlock.getInt(valueOffset);
           int timestampStart = timestampBlock.getFirstValueIndex(valuesPosition);
           int timestampEnd = timestampStart + timestampBlock.getValueCount(valuesPosition);
           for (int timestampOffset = timestampStart; timestampOffset < timestampEnd; timestampOffset++) {
             long timestampValue = timestampBlock.getLong(timestampOffset);
-            RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+            OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
           }
         }
       }
     }
   }
 
-  private void addRawInput(int positionOffset, IntBigArrayBlock groups, DoubleVector valueVector,
+  private void addRawInput(int positionOffset, IntBigArrayBlock groups, IntVector valueVector,
       LongVector timestampVector) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       if (groups.isNull(groupPosition)) {
@@ -267,9 +267,9 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
       int groupEnd = groupStart + groups.getValueCount(groupPosition);
       for (int g = groupStart; g < groupEnd; g++) {
         int groupId = groups.getInt(g);
-        double valueValue = valueVector.getDouble(valuesPosition);
+        int valueValue = valueVector.getInt(valuesPosition);
         long timestampValue = timestampVector.getLong(valuesPosition);
-        RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+        OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
       }
     }
   }
@@ -287,7 +287,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
     if (valuesUncast.areAllValuesNull()) {
       return;
     }
-    DoubleBlock values = (DoubleBlock) valuesUncast;
+    IntBlock values = (IntBlock) valuesUncast;
     Block sampleCountsUncast = page.getBlock(channels.get(2));
     if (sampleCountsUncast.areAllValuesNull()) {
       return;
@@ -308,12 +308,12 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
       for (int g = groupStart; g < groupEnd; g++) {
         int groupId = groups.getInt(g);
         int valuesPosition = groupPosition + positionOffset;
-        RateDoubleAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
+        OldRateIntAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
       }
     }
   }
 
-  private void addRawInput(int positionOffset, IntVector groups, DoubleBlock valueBlock,
+  private void addRawInput(int positionOffset, IntVector groups, IntBlock valueBlock,
       LongBlock timestampBlock) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       int valuesPosition = groupPosition + positionOffset;
@@ -327,25 +327,25 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
       int valueStart = valueBlock.getFirstValueIndex(valuesPosition);
       int valueEnd = valueStart + valueBlock.getValueCount(valuesPosition);
       for (int valueOffset = valueStart; valueOffset < valueEnd; valueOffset++) {
-        double valueValue = valueBlock.getDouble(valueOffset);
+        int valueValue = valueBlock.getInt(valueOffset);
         int timestampStart = timestampBlock.getFirstValueIndex(valuesPosition);
         int timestampEnd = timestampStart + timestampBlock.getValueCount(valuesPosition);
         for (int timestampOffset = timestampStart; timestampOffset < timestampEnd; timestampOffset++) {
           long timestampValue = timestampBlock.getLong(timestampOffset);
-          RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+          OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
         }
       }
     }
   }
 
-  private void addRawInput(int positionOffset, IntVector groups, DoubleVector valueVector,
+  private void addRawInput(int positionOffset, IntVector groups, IntVector valueVector,
       LongVector timestampVector) {
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       int valuesPosition = groupPosition + positionOffset;
       int groupId = groups.getInt(groupPosition);
-      double valueValue = valueVector.getDouble(valuesPosition);
+      int valueValue = valueVector.getInt(valuesPosition);
       long timestampValue = timestampVector.getLong(valuesPosition);
-      RateDoubleAggregator.combine(state, groupId, valueValue, timestampValue);
+      OldRateIntAggregator.combine(state, groupId, valueValue, timestampValue);
     }
   }
 
@@ -362,7 +362,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
     if (valuesUncast.areAllValuesNull()) {
       return;
     }
-    DoubleBlock values = (DoubleBlock) valuesUncast;
+    IntBlock values = (IntBlock) valuesUncast;
     Block sampleCountsUncast = page.getBlock(channels.get(2));
     if (sampleCountsUncast.areAllValuesNull()) {
       return;
@@ -377,11 +377,11 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
     for (int groupPosition = 0; groupPosition < groups.getPositionCount(); groupPosition++) {
       int groupId = groups.getInt(groupPosition);
       int valuesPosition = groupPosition + positionOffset;
-      RateDoubleAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
+      OldRateIntAggregator.combineIntermediate(state, groupId, timestamps, values, sampleCounts.getInt(valuesPosition), resets.getDouble(valuesPosition), valuesPosition);
     }
   }
 
-  private void maybeEnableGroupIdTracking(SeenGroupIds seenGroupIds, DoubleBlock valueBlock,
+  private void maybeEnableGroupIdTracking(SeenGroupIds seenGroupIds, IntBlock valueBlock,
       LongBlock timestampBlock) {
     if (valueBlock.mayHaveNulls()) {
       state.enableGroupIdTracking(seenGroupIds);
@@ -404,7 +404,7 @@ public final class RateDoubleGroupingAggregatorFunction implements GroupingAggre
   @Override
   public void evaluateFinal(Block[] blocks, int offset, IntVector selected,
       GroupingAggregatorEvaluationContext ctx) {
-    blocks[offset] = RateDoubleAggregator.evaluateFinal(state, selected, ctx);
+    blocks[offset] = OldRateIntAggregator.evaluateFinal(state, selected, ctx);
   }
 
   @Override

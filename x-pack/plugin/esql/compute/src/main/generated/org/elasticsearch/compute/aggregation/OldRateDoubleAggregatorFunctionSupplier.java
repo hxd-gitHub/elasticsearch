@@ -11,11 +11,11 @@ import java.util.List;
 import org.elasticsearch.compute.operator.DriverContext;
 
 /**
- * {@link AggregatorFunctionSupplier} implementation for {@link RateDoubleAggregator}.
+ * {@link AggregatorFunctionSupplier} implementation for {@link OldRateDoubleAggregator}.
  * This class is generated. Edit {@code AggregatorFunctionSupplierImplementer} instead.
  */
-public final class RateDoubleAggregatorFunctionSupplier implements AggregatorFunctionSupplier {
-  public RateDoubleAggregatorFunctionSupplier() {
+public final class OldRateDoubleAggregatorFunctionSupplier implements AggregatorFunctionSupplier {
+  public OldRateDoubleAggregatorFunctionSupplier() {
   }
 
   @Override
@@ -25,7 +25,7 @@ public final class RateDoubleAggregatorFunctionSupplier implements AggregatorFun
 
   @Override
   public List<IntermediateStateDesc> groupingIntermediateStateDesc() {
-    return RateDoubleGroupingAggregatorFunction.intermediateStateDesc();
+    return OldRateDoubleGroupingAggregatorFunction.intermediateStateDesc();
   }
 
   @Override
@@ -34,13 +34,13 @@ public final class RateDoubleAggregatorFunctionSupplier implements AggregatorFun
   }
 
   @Override
-  public RateDoubleGroupingAggregatorFunction groupingAggregator(DriverContext driverContext,
+  public OldRateDoubleGroupingAggregatorFunction groupingAggregator(DriverContext driverContext,
       List<Integer> channels) {
-    return RateDoubleGroupingAggregatorFunction.create(channels, driverContext);
+    return OldRateDoubleGroupingAggregatorFunction.create(channels, driverContext);
   }
 
   @Override
   public String describe() {
-    return "rate of doubles";
+    return "old_rate of doubles";
   }
 }

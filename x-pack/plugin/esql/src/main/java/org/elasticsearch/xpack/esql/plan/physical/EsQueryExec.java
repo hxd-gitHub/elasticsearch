@@ -303,8 +303,8 @@ public class EsQueryExec extends LeafExec implements EstimatesRowSize {
     }
 
     public boolean canSubstituteRoundToWithQueryBuilderAndTags() {
-        // TimeSeriesSourceOperator and LuceneTopNSourceOperator do not support QueryAndTags
-        return indexMode != IndexMode.TIME_SERIES && (sorts == null || sorts.isEmpty());
+        // LuceneTopNSourceOperator do not support QueryAndTags
+        return sorts == null || sorts.isEmpty();
     }
 
     /**
