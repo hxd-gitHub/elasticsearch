@@ -11,11 +11,11 @@ import java.util.List;
 import org.elasticsearch.compute.operator.DriverContext;
 
 /**
- * {@link AggregatorFunctionSupplier} implementation for {@link RateFloatAggregator}.
+ * {@link AggregatorFunctionSupplier} implementation for {@link OldRateIntAggregator}.
  * This class is generated. Edit {@code AggregatorFunctionSupplierImplementer} instead.
  */
-public final class RateFloatAggregatorFunctionSupplier implements AggregatorFunctionSupplier {
-  public RateFloatAggregatorFunctionSupplier() {
+public final class OldRateIntAggregatorFunctionSupplier implements AggregatorFunctionSupplier {
+  public OldRateIntAggregatorFunctionSupplier() {
   }
 
   @Override
@@ -25,7 +25,7 @@ public final class RateFloatAggregatorFunctionSupplier implements AggregatorFunc
 
   @Override
   public List<IntermediateStateDesc> groupingIntermediateStateDesc() {
-    return RateFloatGroupingAggregatorFunction.intermediateStateDesc();
+    return OldRateIntGroupingAggregatorFunction.intermediateStateDesc();
   }
 
   @Override
@@ -34,13 +34,13 @@ public final class RateFloatAggregatorFunctionSupplier implements AggregatorFunc
   }
 
   @Override
-  public RateFloatGroupingAggregatorFunction groupingAggregator(DriverContext driverContext,
+  public OldRateIntGroupingAggregatorFunction groupingAggregator(DriverContext driverContext,
       List<Integer> channels) {
-    return RateFloatGroupingAggregatorFunction.create(channels, driverContext);
+    return OldRateIntGroupingAggregatorFunction.create(channels, driverContext);
   }
 
   @Override
   public String describe() {
-    return "rate of floats";
+    return "old_rate of ints";
   }
 }

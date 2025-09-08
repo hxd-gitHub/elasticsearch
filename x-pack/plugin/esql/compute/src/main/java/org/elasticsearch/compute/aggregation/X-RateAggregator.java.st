@@ -39,7 +39,7 @@ import org.elasticsearch.core.Releasables;
         @IntermediateState(name = "sampleCounts", type = "INT"),
         @IntermediateState(name = "resets", type = "DOUBLE") }
 )
-public class Rate$Type$Aggregator {
+public class OldRate$Type$Aggregator {
 
     public static $Type$RateGroupingState initGrouping(DriverContext driverContext) {
         return new $Type$RateGroupingState(driverContext.bigArrays(), driverContext.breaker());
